@@ -1,0 +1,6 @@
+{
+  "name": "LimiteLog",
+  "description": "Calculadora Logística - Sistema integrado para planejamento de projetos, controle de esforços, despesas e cotações de moedas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
