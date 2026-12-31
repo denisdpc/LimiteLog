@@ -17,6 +17,7 @@ export default function DetalheTab({
   const [sigla, setSigla] = useState(projeto.Sigla);
   const [parque, setParque] = useState<ParqueOption>(projeto.Parque);
   const [siloms, setSiloms] = useState(projeto.SILOMS);
+  const [disponibilidade, setDisponibilidade] = useState<number | string>(projeto.Disponibilidade ?? 0);
   const [eatc, setEatc] = useState<number | string>(projeto.EATC ?? 0);
   const [nomenclatura, setNomenclatura] = useState(projeto.Nomenclatura);
   const [gerenteDirmab, setGerenteDirmab] = useState(projeto.GerenteDirmab || "");
@@ -34,6 +35,7 @@ export default function DetalheTab({
     setSigla(projeto.Sigla);
     setParque(projeto.Parque);
     setSiloms(projeto.SILOMS);
+    setDisponibilidade(projeto.Disponibilidade ?? 0);
     setEatc(projeto.EATC ?? 0);
     setNomenclatura(projeto.Nomenclatura);
     setGerenteDirmab(projeto.GerenteDirmab || "");
@@ -50,6 +52,7 @@ export default function DetalheTab({
     sigla !== projeto.Sigla ||
     parque !== projeto.Parque ||
     siloms !== projeto.SILOMS ||
+    String(disponibilidade) !== String(projeto.Disponibilidade ?? 0) ||
     String(eatc) !== String(projeto.EATC ?? 0) ||
     nomenclatura !== projeto.Nomenclatura ||
     gerenteDirmab !== (projeto.GerenteDirmab || "") ||
@@ -65,9 +68,15 @@ export default function DetalheTab({
     if (!siloms.trim()) errs.siloms = "SILOMS id é obrigatório.";
     if (!nomenclatura.trim()) errs.nomenclatura = "Nomenclatura é obrigatória.";
 
+    const rawDisp = disponibilidade === "" ? 0 : Number(disponibilidade);
+    if (disponibilidade !== "" && (isNaN(rawDisp) || !Number.isInteger(rawDisp) || rawDisp < 0 || rawDisp > 100)) {
+      errs.disponibilidade = "A Disponibilidade deve ser um número inteiro entre 0 e 100.";
+    }
+    const parsedDisponibilidade = Math.min(100, Math.max(0, Math.floor(rawDisp || 0)));
+
     const parsedEatc = Math.max(0, Math.floor(Number(eatc) || 0));
     if (eatc !== "" && (isNaN(Number(eatc)) || Number(eatc) < 0)) {
-      errs.eatc = "O Esforço Anual Típico por Célula (EATC) deve ser maior ou igual a 0.";
+      errs.eatc = "O Esforço Anual Típico por Célula Disponível (EATCD) deve ser maior ou igual a 0.";
     }
 
     if (Object.keys(errs).length > 0) {
@@ -79,6 +88,7 @@ export default function DetalheTab({
       Sigla: sigla.trim(),
       Parque: parque,
       SILOMS: siloms.trim(),
+      Disponibilidade: parsedDisponibilidade,
       EATC: parsedEatc,
       Nomenclatura: nomenclatura.trim(),
       GerenteDirmab: gerenteDirmab.trim(),
@@ -131,8 +141,8 @@ export default function DetalheTab({
             </div>
           )}
 
-          {/* Sigla, SILOMS and EATC */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Sigla, SILOMS, Disponibilidade and EATC */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 sm:min-h-[32px] sm:flex sm:items-end">
                 Sigla do Projeto *
@@ -162,8 +172,47 @@ export default function DetalheTab({
             </div>
 
             <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 sm:min-h-[32px] sm:flex sm:items-end" htmlFor="edit-project-disponibilidade">
+                Disponibilidade
+              </label>
+              <div className="relative">
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value={disponibilidade}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === "") {
+                      setDisponibilidade("");
+                    } else {
+                      const parsed = parseInt(val, 10);
+                      setDisponibilidade(isNaN(parsed) ? 0 : Math.min(100, Math.max(0, parsed)));
+                    }
+                  }}
+                  onBlur={() => {
+                    if (disponibilidade === "" || isNaN(Number(disponibilidade))) {
+                      setDisponibilidade(0);
+                    } else {
+                      setDisponibilidade(Math.min(100, Math.max(0, Math.floor(Number(disponibilidade)))));
+                    }
+                  }}
+                  id="edit-project-disponibilidade"
+                  placeholder="0"
+                  title="Percentual inteiro (ex: 10 corresponde a 0,1)"
+                  className="w-full px-3 pr-7 py-2 border border-slate-200 rounded-lg focus:outline-hidden focus:border-indigo-500 text-sm focus:ring-2 focus:ring-indigo-100 transition-all font-mono font-medium"
+                />
+                <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-mono font-semibold text-slate-400">
+                  %
+                </span>
+              </div>
+              {errors.disponibilidade && <p className="text-red-500 text-xs mt-1">{errors.disponibilidade}</p>}
+            </div>
+
+            <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 sm:min-h-[32px] sm:flex sm:items-end" htmlFor="edit-project-eatc">
-                Esforço Anual Típico por Célula (EATC)
+                Esforço Anual Típico por Célula Disponível (EATCD)
               </label>
               <input
                 type="number"

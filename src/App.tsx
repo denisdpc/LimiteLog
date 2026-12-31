@@ -133,6 +133,7 @@ export default function App() {
       const parsed = JSON.parse(saved);
       return parsed.map((p: any) => ({
         ...p,
+        Disponibilidade: p.Disponibilidade !== undefined ? Math.min(100, Math.max(0, Math.floor(Number(p.Disponibilidade) || 0))) : 0,
         EATC: p.EATC !== undefined ? Math.max(0, Math.floor(Number(p.EATC) || 0)) : 0,
       }));
     } catch {
@@ -411,6 +412,7 @@ export default function App() {
 
       const projectWithNewId: Projeto = {
         ...importedP,
+        Disponibilidade: importedP.Disponibilidade !== undefined ? Math.min(100, Math.max(0, Math.floor(Number(importedP.Disponibilidade) || 0))) : 0,
         EATC: importedP.EATC !== undefined ? Math.max(0, Math.floor(Number(importedP.EATC) || 0)) : 0,
         id: newId
       };

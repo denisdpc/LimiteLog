@@ -12,6 +12,7 @@ export interface Projeto {
   Sigla: string;
   Parque: ParqueOption;
   SILOMS: string; // Stored as string to support both numeric/alphas nicely
+  Disponibilidade?: number; // Percentual inteiro (0-100), ex: 10 corresponde a 0.1
   EATC?: number; // Esforço Anual Típico por Célula (EATC) - integer >= 0, default 0
   Nomenclatura: string;
   GerenteDirmab?: string;

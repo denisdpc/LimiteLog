@@ -63,7 +63,8 @@ A barra de navegação superior permite transitar entre as principais seções d
   - **Sigla:** Identificação militar resumida da iniciativa (ex.: F-5M, A-29).
   - **Parque:** Selecione a unidade responsável (PAMA-GL, PAMA-SP, PAMA-LS e PAMB-RJ). A aplicação aplica automaticamente a paleta temática correspondente.
   - **SILOMS:** Código de identificação do projeto no sistema de logística aeronáutica.
-  - **Esforço Anual Típico por Célula (EATC):** Campo numérico inteiro (≥ 0, valor padrão 0) posicionado à direita do campo SILOMS. Quando maior que zero, caso a razão entre as Horas de Voo e as Aeronaves Distribuídas (HV / TDA) em qualquer exercício seja superior ao EATC do projeto, um símbolo de alerta (⚠️) é exibido automaticamente no respectivo campo de HV na matriz comparativa.
+  - **Disponibilidade:** Percentual inteiro (0 a 100, valor padrão 0) posicionado à direita do campo SILOMS, onde o valor informado corresponde ao fator decimal multiplicado por 0,01 (ex.: 10 corresponde a 0,1 ou 10%). Define a fração das aeronaves distribuídas (TDA) consideradas disponíveis no ano.
+  - **Esforço Anual Típico por Célula Disponível (EATCD):** Campo numérico inteiro (≥ 0, valor padrão 0) posicionado à direita do campo Disponibilidade. Quando maior que zero e houver aeronaves disponíveis no exercício (TDA × Disponibilidade × 0,01 > 0), caso a razão entre as Horas de Voo apontadas no ano e o número médio de aeronaves disponíveis (HV / (TDA × Disponibilidade × 0,01)) seja superior ao EATCD do projeto, um símbolo de alerta (⚠️) é exibido automaticamente no respectivo campo de HV na matriz comparativa do painel.
   - **Nomenclatura:** Descrição completa do projeto e seus objetivos operacionais.
   - **Equipe e Motor:** Designação do Gerente DIRMAB, Coordenador PARQUE, Gerente COPAC e tipo de Motor.
 

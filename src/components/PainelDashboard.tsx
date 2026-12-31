@@ -1497,9 +1497,12 @@ export default function PainelDashboard({
                         const existingEffort = esforcos.find(e => e.Projeto_ID === p.id && e.Ano === y);
                         const effortVal = existingEffort ? existingEffort.Valor : 0;
                         const tdaNumeric = getTdaNumericForYearHelper(p.id, y);
-                        const eatc = Number(p.EATC || 0);
-                        const hvPerTda = tdaNumeric > 0 ? (effortVal / tdaNumeric) : 0;
-                        const hasAlert = eatc > 0 && tdaNumeric > 0 && hvPerTda > eatc;
+                        const disponibilidade = Number(p.Disponibilidade ?? 0);
+                        const aeronavesDisponiveis = tdaNumeric * disponibilidade * 0.01;
+                        const eatcd = Number(p.EATC || 0);
+                        const hvPerDisp = aeronavesDisponiveis > 0 ? (effortVal / aeronavesDisponiveis) : 0;
+                        const limiteHoras = Math.floor((tdaNumeric * disponibilidade * eatcd) / 100 + 1e-9);
+                        const hasAlert = eatcd > 0 && aeronavesDisponiveis > 0 && hvPerDisp > eatcd;
 
                         return (
                           <td
@@ -1533,7 +1536,7 @@ export default function PainelDashboard({
                                 style={{ minWidth: "4.5rem" }}
                                 title={
                                   hasAlert
-                                    ? `Alerta: HV/TDA (${hvPerTda.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} h/célula) > EATC (${eatc} h/célula)`
+                                    ? `Alerta: HV/Anv. Disp. (${hvPerDisp.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} h/célula disp.) > EATCD (${eatcd} h/célula disp.)`
                                     : undefined
                                 }
                                 id={`input-hv-${p.id}-${y}`}
@@ -1541,7 +1544,7 @@ export default function PainelDashboard({
                               {hasAlert && (
                                 <span
                                   className="inline-flex items-center justify-center text-amber-600 text-xs font-bold cursor-help select-none shrink-0 transition-transform hover:scale-125"
-                                  title={`Alerta EATC: HV/TDA (${hvPerTda.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} h/célula) é superior ao EATC cadastrado para ${p.Sigla} (${eatc} h/célula)`}
+                                  title={`ALERTA: considerar limite de ${limiteHoras} horas = ${aeronavesDisponiveis.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} anv. disp. (TDA ${tdaNumeric.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} x ${disponibilidade}%) x ${eatcd} (EATCD)`}
                                   id={`alert-eatc-${p.id}-${y}`}
                                 >
                                   ⚠️
